@@ -1,0 +1,52 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#254D80"><title>VELMIRA — Life Made Easier</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="logo.jpg"><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#e3effa;color:#17365d}header{background:#254d80;color:#fff;padding:18px;display:flex;gap:14px;align-items:center}header img{width:58px;height:58px;object-fit:cover;border-radius:16px}h1{margin:0;letter-spacing:.12em;font-size:28px}header p{margin:2px 0 0;color:#dceafa}main{max-width:760px;margin:auto;padding:16px 14px 90px}.card{background:#fff;border-radius:22px;padding:18px;margin:14px 0;box-shadow:0 8px 28px #254d8018}label{font-weight:700;display:block;margin:12px 0 6px}select,textarea,input{width:100%;padding:14px;border:1px solid #b9cfe2;border-radius:14px;font-size:17px;background:#fff;color:#17365d}textarea{min-height:110px;resize:vertical}.row{display:flex;gap:10px}.row>*{flex:1}button{border:0;border-radius:999px;padding:14px 18px;font-size:16px;font-weight:800;cursor:pointer}.primary{background:#254d80;color:#fff;width:100%;margin-top:14px}.soft{background:#e3effa;color:#254d80}.gold{background:#bca363;color:#fff}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.grid button{text-align:left;border-radius:18px;min-height:72px;background:#f4f8fc;color:#254d80;border:1px solid #d4e4f2}.answer{white-space:pre-wrap;line-height:1.55;font-size:17px}.muted{color:#617b96}.loc{font-size:18px;font-weight:800;line-height:1.45}.sources a,.actions a{display:block;margin:8px 0;color:#254d80;font-weight:700}.imgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.imgs a{color:#254d80;text-decoration:none;font-weight:700}.imgs img{width:100%;height:130px;object-fit:cover;border-radius:14px}nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #d4e4f2;display:flex;justify-content:space-around;padding:10px}nav a{color:#254d80;text-decoration:none;font-weight:800}.hidden{display:none}@media(max-width:520px){.row{flex-direction:column}.grid{grid-template-columns:1fr 1fr}h1{font-size:24px}}
+</style></head><body>
+<header><img src="logo.jpg" alt="VELMIRA logo"><div><h1>VELMIRA</h1><p>Life Made Easier</p></div></header>
+<main>
+<section class="card" id="home"><h2>How can I help you today?</h2>
+<div class="row"><div><label for="language">Language</label><select id="language"><option>Taglish</option><option>Filipino</option><option>English</option><option>Japanese</option></select></div>
+<div><label for="country">Country</label><select id="country"><option value="jp">Japan</option><option value="ph">Philippines</option></select></div>
+<div><label for="mode">Mode</label><select id="mode"><option value="resident">Resident</option><option value="tourist">Tourist</option></select></div></div>
+<label for="question">Ask Vel</label><textarea id="question" placeholder="Type your question..."></textarea>
+<label for="photo">Photo (optional, temporary)</label><input id="photo" type="file" accept="image/*">
+<div class="row" style="margin-top:12px"><button class="soft" id="pin">📍 Exact location ko</button><button class="soft" id="nearby">Find Nearby</button><button class="soft" id="voice">🎤 Voice</button></div>
+<button class="primary" id="ask">Ask Vel</button>
+<p class="muted" id="status"></p><div class="loc" id="location"></div>
+</section>
+<section class="card hidden" id="resultCard"><h2>Answer</h2><div class="answer" id="answer"></div><div class="imgs" id="images"></div><div class="sources" id="sources"></div></section>
+<section class="card" id="services"><h2>Services</h2><div class="grid" id="cats"></div></section>
+<section class="card actions"><h2>VELMIRA Shop & Studio</h2><a href="https://suzuri.jp/velmira" target="_blank" rel="noopener">Open VELMIRA Shop</a><a href="https://life-assistant-app-048.hostingersite.com/studio" target="_blank" rel="noopener">Open VELMIRA Studio</a></section>
+<section class="card"><h2>Emergency</h2><p><b>Japan:</b> Police 110 · Fire / Ambulance 119</p><p><b>Philippines:</b> Emergency 911</p></section>
+</main><nav><a href="#home">Home</a><a href="#services">Services</a><a href="#home">Ask AI</a></nav>
+<script>
+const API='https://cxigdnmfjwjukjtrhewo.supabase.co/functions/v1/ask-ai';
+const KEY='sb_publishable_LpMaQvPyZGyhoz1Q372uvg_r57TQM2Y';
+let coords=null, photoData='';
+const $=id=>document.getElementById(id);
+const cats=['Daily Life','Family & Learning','Shopping & Marketplace','Beauty & Lifestyle','Money & Business','Travel & Transportation','Government & Documents','Health & Safety','Translate'];
+cats.forEach(c=>{let b=document.createElement('button');b.textContent=c;b.onclick=()=>{$('question').value=c==='Translate'?'Translate this: ':('Help me with '+c+': ');$('question').focus();scrollTo({top:0,behavior:'smooth'})};$('cats').appendChild(b)});
+$('photo').onchange=()=>{let f=$('photo').files[0];if(!f)return;let img=new Image();img.onload=()=>{let scale=Math.min(1,1024/Math.max(img.width,img.height));let c=document.createElement('canvas');c.width=img.width*scale;c.height=img.height*scale;c.getContext('2d').drawImage(img,0,0,c.width,c.height);photoData=c.toDataURL('image/jpeg',.82);$('status').textContent='Photo ready. Temporary only.'};img.src=URL.createObjectURL(f)};
+function getLocation(){return new Promise((resolve,reject)=>{if(coords)return resolve(coords);if(!navigator.geolocation)return reject(new Error('Location is not available on this device.'));navigator.geolocation.getCurrentPosition(p=>{coords={lat:p.coords.latitude,lng:p.coords.longitude};resolve(coords)},e=>reject(new Error('Please allow location permission, then tap again.')),{enableHighAccuracy:true,timeout:15000,maximumAge:0})})}
+async function ask(question,needLocation=false){
+ $('status').textContent='Asking Vel...';$('ask').disabled=true;
+ try{
+  let body={question,language:$('language').value,country:$('country').value,mode:$('mode').value};
+  if(needLocation||coords){let c=await getLocation();body.lat=c.lat;body.lng=c.lng}
+  if(photoData)body.image=photoData;
+  let r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY,'Authorization':'Bearer '+KEY},body:JSON.stringify(body)});
+  let data=await r.json();if(!r.ok)throw new Error(data.error||'Ask Vel failed. Please try again.');
+  $('resultCard').classList.remove('hidden');$('answer').textContent=data.answer||'No answer returned. Please try again.';
+  if(data.location&&data.location.display)$('location').textContent='📍 '+data.location.display;
+  $('images').innerHTML='';(data.images||[]).slice(0,4).forEach(x=>{let a=document.createElement('a');a.href=x.url||'#';a.target='_blank';a.rel='noopener';let im=document.createElement('img');im.src=x.image;im.alt=x.title||'';a.append(im,document.createTextNode(x.title||'Open source'));$('images').appendChild(a)});
+  $('sources').innerHTML='';(data.sources||[]).slice(0,6).forEach(s=>{let a=document.createElement('a');a.href=s.url;a.target='_blank';a.rel='noopener';a.textContent=s.title||s.url;$('sources').appendChild(a)});
+  $('status').textContent='Done.';photoData='';$('photo').value='';
+  $('resultCard').scrollIntoView({behavior:'smooth'});
+ }catch(e){$('status').textContent=e.message}
+ $('ask').disabled=false;
+}
+$('ask').onclick=()=>{let q=$('question').value.trim();if(q)ask(q)};
+$('pin').onclick=()=>ask('Nasaan ako? Exact location ko.',true);
+$('nearby').onclick=()=>{let q=$('question').value.trim();ask(q?('Find nearby: '+q):'Ano ang malapit dito? Recommend nearest places.',true)};
+$('voice').onclick=()=>{let R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){$('status').textContent='Voice input is not available in this browser. Please type your question.';return}let r=new R();r.lang=$('language').value==='Japanese'?'ja-JP':($('language').value==='English'?'en-US':'fil-PH');r.onresult=e=>{$('question').value=e.results[0][0].transcript};r.onerror=()=>{$('status').textContent='Voice was not clear. Please try again near the mic.'};r.start();$('status').textContent='Listening...'};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
